@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Listening Skills Survey</title>
+  <style>
+    :root{
+      --max-width:760px;
+      --accent:#2a6ef0;
+      --bg:#f7f8fb;
+      --card:#ffffff;
+      --muted:#6b6f76;
+      --radius:10px;
+      --shadow: 0 6px 20px rgba(28,33,62,0.08);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    html,body{height:100%;}
+    body{
+      margin:0;
+      background: linear-gradient(180deg, #f4f6fb 0%, #ffffff 100%);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:32px;
+      color:#12202b;
+    }
+    .container{
+      width:100%;
+      max-width:var(--max-width);
+      background:var(--card);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:28px;
+    }
+    header{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      margin-bottom:18px;
+    }
+    .logo{
+      width:48px;height:48px;
+      border-radius:8px;
+      background:linear-gradient(135deg,var(--accent),#6fb3ff);
+      display:flex;align-items:center;justify-content:center;
+      color:white;font-weight:700;font-size:18px;
+    }
+    h1{
+      margin:0;font-size:18px;
+      letter-spacing:0.2px;
+    }
+    .subtitle{margin:6px 0 0;font-size:13px;color:var(--muted);}
+    .card{
+      padding:20px;
+      border-radius:10px;
+      background:linear-gradient(180deg,#ffffff,#fbfdff);
+      border:1px solid rgba(20,30,60,0.04);
+    }
+    .question-num{
+      font-size:13px;color:var(--muted);
+      margin-bottom:8px;
+    }
+    .question-text{
+      font-size:18px;margin:0 0 18px 0;
+    }
+    .choices{
+      display:flex;flex-direction:column;gap:10px;margin-bottom:18px;
+    }
+    .choice{
+      display:flex;align-items:center;gap:12px;
+      padding:10px 12px;border-radius:8px;
+      border:1px solid rgba(16,24,40,0.04);
+      cursor:pointer;
+      transition:all .12s ease-in-out;
+      background:#fff;
+    }
+    .choice input{transform:scale(1.15);}
+    .choice:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(17,24,39,0.05);}
+    .nav{
+      display:flex;justify-content:space-between;align-items:center;gap:12px;
+    }
+    .nav .left{font-size:13px;color:var(--muted);}
+    button{
+      background:var(--accent);border:0;color:white;padding:10px 16px;border-radius:8px;
+      font-weight:600;cursor:pointer;
+      box-shadow:0 6px 18px rgba(42,110,240,0.12);
+    }
+    button[disabled]{opacity:0.5;cursor:not-allowed;box-shadow:none}
+    .btn-secondary{
+      background:transparent;color:var(--accent);border:1px solid rgba(42,110,240,0.12);
+      box-shadow:none;font-weight:600;
+    }
+    .progress{
+      height:8px;background:rgba(10,20,40,0.05);border-radius:999px;overflow:hidden;margin-bottom:18px;
+    }
+    .progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),#5fb0ff);width:0%;}
+    /* Final result only number */
+    .result-screen{
+      display:flex;align-items:center;justify-content:center;
+      min-height:180px;font-size:64px;font-weight:700;color:var(--accent);
+    }
+    /* small screens */
+    @media (max-width:520px){
+      .container{padding:18px}
+      .question-text{font-size:16px}
+      button{padding:10px 12px}
+      .result-screen{font-size:48px}
+    }
+  </style>
+</head>
+<body>
+  <div class="container" role="application" aria-labelledby="surveyTitle">
+    <header>
+      <div class="logo">LS</div>
+      <div>
+        <h1 id="surveyTitle">Listening Skills Survey</h1>
+        <div class="subtitle">25 items — choose 1 (Almost never) to 4 (Almost always)</div>
+      </div>
+    </header>
+
+    <div class="card" id="card">
+      <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+
+      <div id="questionArea" aria-live="polite"></div>
+
+      <div class="nav" id="nav">
+        <div class="left">
+          <button id="backBtn" class="btn-secondary" type="button">◀ Back</button>
+        </div>
+        <div>
+          <button id="nextBtn" type="button">Next ▶</button>
+        </div>
+      </div>
+
+      <!-- Result screen placeholder -->
+      <div id="result" style="display:none;">
+        <div class="result-screen" id="resultNumber" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function(){
+  const questions = [
+    "Make people feel that you’re interested in them and what they have to say?",
+    "Think about what you want to say while others are talking?",
+    "Acknowledge what the speaker says before offering your own view point?",
+    "Jump in before the other person has finished speaking?",
+    "Allow people to complain without arguing with them?",
+    "Offer advice before you are asked?",
+    "Concentrate on figuring out what other people are trying to say, not just respond to the words they use?",
+    "Share similar experiences of your own, rather than inviting the speaker to elaborate on his or her experience?",
+    "Get other people to tell you a lot about themselves?",
+    "Assume you know what someone is going to say before he or she is finished?",
+    "Restate messages or instructions to make sure you understood correctly?",
+    "Make judgements about who is worth listening to and who isn’t?",
+    "Make a concerted effort to focus on the speaker and understand what he or she is trying to say?",
+    "Tune out when someone starts to ramble on, rather than trying to get involved and make the conversation more interesting?",
+    "Accept criticism without getting defensive?",
+    "Think of listening as instinctive, rather than as a skill that requires making an effort?",
+    "Make an active effort to get other people to say what they think and feel about things.",
+    "Pretend to be listening when you are not?",
+    "Respect what other people have to say?",
+    "Feel that listening to other people complain is annoying?",
+    "Make effective use of questions to invite people to say what’s on their minds?",
+    "Make distracting comments when other people are talking?",
+    "Think other people consider you to be a good listener?",
+    "Tell people you know how they feel?",
+    "Don’t lose your control when somebody gets angry at you?"
+  ];
+
+  // answers storage: null or 1..4
+  const answers = new Array(questions.length).fill(null);
+  let idx = 0;
+
+  const questionArea = document.getElementById('questionArea');
+  const backBtn = document.getElementById('backBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const progressBar = document.getElementById('progressBar');
+  const resultDiv = document.getElementById('result');
+  const resultNumber = document.getElementById('resultNumber');
+  const nav = document.getElementById('nav');
+
+  function renderQuestion(i){
+    const qnum = i+1;
+    const total = questions.length;
+    progressBar.style.width = ((qnum-1)/total*100) + '%';
+
+    // Build HTML
+    questionArea.innerHTML = `
+      <div class="question-num">Question ${qnum} of ${total}</div>
+      <div class="question-text">${escapeHtml(questions[i])}</div>
+      <form id="qform" aria-labelledby="question${qnum}">
+        <div class="choices" role="radiogroup" aria-labelledby="question${qnum}">
+          ${[1,2,3,4].map(v => `
+            <label class="choice" for="q${i}_${v}">
+              <input type="radio" name="q${i}" id="q${i}_${v}" value="${v}" ${answers[i]===v? 'checked' : ''} />
+              <div>
+                <div style="font-weight:600">${optionLabel(v)}</div>
+                <div style="font-size:13px;color:var(--muted)">${optionSubLabel(v)}</div>
+              </div>
+            </label>
+          `).join('')}
+        </div>
+      </form>
+    `;
+
+    // Back button visibility
+    backBtn.style.display = i === 0 ? 'none' : 'inline-block';
+    nextBtn.textContent = i === total-1 ? 'Submit' : 'Next ▶';
+    // ensure focus
+    const firstRadio = document.querySelector(`#q${i}_1`);
+    if(firstRadio) firstRadio.focus();
+  }
+
+  function optionLabel(v){
+    // short label for visual clarity
+    switch(v){
+      case 1: return "1 — Almost never";
+      case 2: return "2 — Sometimes";
+      case 3: return "3 — Often";
+      case 4: return "4 — Almost always";
+      default: return v;
+    }
+  }
+  function optionSubLabel(v){
+    // brief help text (keeps style 'B' slightly nicer)
+    switch(v){
+      case 1: return "Almost never";
+      case 2: return "Sometimes";
+      case 3: return "Often";
+      case 4: return "Almost always";
+      default: return "";
+    }
+  }
+
+  function escapeHtml(text){
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  function collectAnswer(){
+    const form = document.getElementById('qform');
+    if(!form) return null;
+    const r = form.querySelector('input[type="radio"]:checked');
+    return r ? parseInt(r.value,10) : null;
+  }
+
+  nextBtn.addEventListener('click', ()=> {
+    const val = collectAnswer();
+    if(val === null){
+      // simple validation: require a selection
+      alert('Please select an answer to proceed.');
+      return;
+    }
+    answers[idx] = val;
+
+    if(idx < questions.length - 1){
+      idx++;
+      renderQuestion(idx);
+      return;
+    }
+
+    // final submit: compute score
+    const sum = answers.reduce((acc, cur) => acc + (cur||0), 0);
+    // per your choice: percentage = raw score / 100 * 100 => i.e. raw score out of 100
+    const percentage = Math.round((sum / 100) * 100); // effectively Math.round(sum)
+    showResult(percentage);
+  });
+
+  backBtn.addEventListener('click', ()=> {
+    if(idx === 0) return;
+    idx--;
+    renderQuestion(idx);
+  });
+
+  function showResult(percentage){
+    // hide card contents and show result-only screen with exactly the percentage number and %.
+    // Remove other text: we will replace the entire card content area.
+    // But to keep layout, we hide questionArea and nav, then show result with only the number.
+    questionArea.style.display = 'none';
+    nav.style.display = 'none';
+    progressBar.style.width = '100%';
+
+    resultDiv.style.display = 'block';
+    // show only the percentage number per your instruction (no extra text)
+    resultNumber.textContent = String(percentage) + '%';
+    // ensure the result is the only visible meaningful text inside the card
+    // (header remains as part of the page shell)
+  }
+
+  // initialize
+  renderQuestion(0);
+
+  // Accessibility: allow keyboard Next on Enter when a radio is selected
+  document.addEventListener('keydown', (e)=>{
+    if(e.key === 'Enter'){
+      const active = document.activeElement;
+      // if focus is inside a radio or the card, emulate Next click
+      if(active && (active.matches('input[type="radio"]') || active.closest('.card'))){
+        e.preventDefault();
+        nextBtn.click();
+      }
+    }
+  });
+
+})();
+</script>
+</body>
+</html>
